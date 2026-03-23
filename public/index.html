@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Avaliações - Nossa Clínica</title>
+  <style>
+    /* ===============================================
+       RESET E ESTILOS GLOBAIS
+       =============================================== */
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --primary-color: #2563eb;
+      --primary-dark: #1e40af;
+      --secondary-color: #f59e0b;
+      --background-light: #f8fafc;
+      --background-white: #ffffff;
+      --text-dark: #1f2937;
+      --text-light: #6b7280;
+      --border-color: #e5e7eb;
+      --success-color: #10b981;
+      --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+      --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+      --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+      --transition: all 0.3s ease;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto',
+        'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans',
+        'Helvetica Neue', sans-serif;
+      background-color: var(--background-light);
+      color: var(--text-dark);
+      line-height: 1.6;
+    }
+
+    /* ===============================================
+       HEADER
+       =============================================== */
+
+    header {
+      background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+      color: white;
+      padding: 3rem 1rem;
+      text-align: center;
+      box-shadow: var(--shadow-lg);
+    }
+
+    header h1 {
+      font-size: 2.5rem;
+      margin-bottom: 0.5rem;
+      font-weight: 700;
+    }
+
+    header p {
+      font-size: 1.1rem;
+      opacity: 0.95;
+      margin-bottom: 1.5rem;
+    }
+
+    /* ===============================================
+       CONTAINER PRINCIPAL
+       =============================================== */
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 2rem 1rem;
+    }
+
+    /* ===============================================
+       SECTION DE ESTATÍSTICAS
+       =============================================== */
+
+    .stats-section {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 3rem;
+    }
+
+    .stat-card {
+      background: var(--background-white);
+      padding: 1.5rem;
+      border-radius: 0.75rem;
+      box-shadow: var(--shadow-md);
+      text-align: center;
+      border-top: 4px solid var(--primary-color);
+      transition: var(--transition);
+    }
+
+    .stat-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .stat-card h3 {
+      color: var(--text-light);
+      font-size: 0.875rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 0.5rem;
+    }
+
+    .stat-card .value {
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--primary-color);
+    }
+
+    .stat-card .subtext {
+      color: var(--text-light);
+      font-size: 0.875rem;
+      margin-top: 0.5rem;
+    }
+
+    /* ===============================================
+       SEÇÃO DE CONTROLES
+       =============================================== */
+
+    .controls {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 2rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .controls label {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: var(--text-dark);
+      font-weight: 500;
+    }
+
+    .controls input,
+    .controls select {
+      padding: 0.5rem 1rem;
+      border: 1px solid var(--border-color);
+      border-radius: 0.5rem;
+      font-size: 0.95rem;
+      transition: var(--transition);
+    }
+
+    .controls input:focus,
+    .controls select:focus {
+      outline: none;
+      border-color: var(--primary-color);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+    }
+
+    .btn-refresh {
+      padding: 0.5rem 1.5rem;
+      background-color: var(--primary-color);
+      color: white;
+      border: none;
+      border-radius: 0.5rem;
+      cursor: pointer;
+      font-weight: 600;
+      transition: var(--transition);
+    }
+
+    .btn-refresh:hover {
+      background-color: var(--primary-dark);
+    }
+
+    .btn-refresh:active {
+      transform: scale(0.98);
+    }
+
+    .btn-refresh.loading {
+      opacity: 0.7;
+      cursor: not-allowed;
+    }
+
+    /* ===============================================
+       LOADING SPINNER
+       =============================================== */
+
+    .loading-spinner {
+      display: inline-block;
+      width: 16px;
+      height: 16px;
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      border-top-color: white;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin-left: 0.5rem;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .loading {
+      text-align: center;
+      padding: 2rem;
+      color: var(--text-light);
+    }
+
+    .loading-message {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.75rem;
+    }
+
+    /* ===============================================
+       GRID DE REVIEWS
+       =============================================== */
+
+    .reviews-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 2rem;
+    }
+
+    .review-card {
+      background: var(--background-white);
+      border-radius: 0.75rem;
+      overflow: hidden;
+      box-shadow: var(--shadow-md);
+      transition: var(--transition);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .review-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .review-header {
+      padding: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .review-avatar {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background-color: var(--primary-color);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 700;
+      font-size: 1.25rem;
+      flex-shrink: 0;
+      object-fit: cover;
+    }
+
+    .review-author-info {
+      flex: 1;
+    }
+
+    .review-author {
+      font-weight: 600;
+      color: var(--text-dark);
+      margin-bottom: 0.25rem;
+    }
+
+    .review-date {
+      font-size: 0.875rem;
+      color: var(--text-light);
+    }
+
+    .review-rating {
+      display: flex;
+      gap: 0.25rem;
+      margin-top: 0.5rem;
+    }
+
+    .star {
+      color: var(--secondary-color);
+      font-size: 1rem;
+    }
+
+    .star.empty {
+      color: var(--border-color);
+    }
+
+    .review-body {
+      padding: 1.5rem;
+      flex: 1;
+    }
+
+    .review-text {
+      color: var(--text-dark);
+      line-height: 1.6;
+      font-size: 0.95rem;
+      margin-bottom: 1rem;
+    }
+
+    .review-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.875rem;
+      color: var(--text-light);
+      padding: 1rem 1.5rem;
+      background-color: var(--background-light);
+      border-top: 1px solid var(--border-color);
+    }
+
+    /* ===============================================
+       MENSAGENS
+       =============================================== */
+
+    .empty-state {
+      text-align: center;
+      padding: 3rem 1rem;
+      color: var(--text-light);
+    }
+
+    .empty-state svg {
+      width: 64px;
+      height: 64px;
+      margin-bottom: 1rem;
+      opacity: 0.5;
+    }
+
+    .error-message {
+      background-color: #fee2e2;
+      border: 1px solid #fecaca;
+      color: #991b1b;
+      padding: 1rem;
+      border-radius: 0.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .success-message {
+      background-color: #dcfce7;
+      border: 1px solid #bbf7d0;
+      color: #166534;
+      padding: 1rem;
+      border-radius: 0.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    /* ===============================================
+       FOOTER
+       =============================================== */
+
+    footer {
+      background-color: var(--text-dark);
+      color: white;
+      text-align: center;
+      padding: 1.5rem;
+      margin-top: 3rem;
+      font-size: 0.875rem;
+    }
+
+    footer p {
+      opacity: 0.8;
+    }
+
+    /* ===============================================
+       RESPONSIVE
+       =============================================== */
+
+    @media (max-width: 768px) {
+      header h1 {
+        font-size: 1.875rem;
+      }
+
+      .stats-section {
+        grid-template-columns: 1fr;
+      }
+
+      .controls {
+        flex-direction: column;
+        gap: 0.75rem;
+      }
+
+      .controls label {
+        width: 100%;
+      }
+
+      .controls input,
+      .controls select,
+      .btn-refresh {
+        width: 100%;
+      }
+
+      .reviews-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- HEADER -->
+  <header>
+    <h1>⭐ Avaliações dos Nossos Clientes</h1>
+    <p>Veja as opiniões de quem já confia em nossa clínica</p>
+  </header>
+
+  <!-- CONTEÚDO PRINCIPAL -->
+  <div class="container">
+    <!-- ESTATÍSTICAS -->
+    <div class="stats-section" id="statsSection">
+      <div class="stat-card">
+        <h3>Total de Avaliações</h3>
+        <div class="value" id="totalReviews">0</div>
+        <div class="subtext">no sistema</div>
+      </div>
+      <div class="stat-card">
+        <h3>Avaliação Média</h3>
+        <div class="value" id="averageRating">0</div>
+        <div class="subtext">de 5 estrelas</div>
+      </div>
+      <div class="stat-card">
+        <h3>Exibindo</h3>
+        <div class="value" id="displayedReviews">0</div>
+        <div class="subtext">avaliações</div>
+      </div>
+    </div>
+
+    <!-- MENSAGENS DE ERRO/SUCESSO -->
+    <div id="messageContainer"></div>
+
+    <!-- CONTROLES -->
+    <div class="controls">
+      <label>
+        Mostrar:
+        <select id="limitSelect">
+          <option value="10">10 avaliações</option>
+          <option value="20" selected>20 avaliações</option>
+          <option value="50">50 avaliações</option>
+          <option value="100">Todas</option>
+        </select>
+      </label>
+
+      <label>
+        Mínimo de Estrelas:
+        <select id="ratingFilter">
+          <option value="0">Todas</option>
+          <option value="3">3 ou mais ⭐</option>
+          <option value="4">4 ou mais ⭐</option>
+          <option value="5">Apenas 5 ⭐</option>
+        </select>
+      </label>
+
+      <button class="btn-refresh" id="refreshBtn" onclick="loadReviews()">
+        🔄 Atualizar
+      </button>
+    </div>
+
+    <!-- GRID DE REVIEWS -->
+    <div id="reviewsContainer" class="reviews-grid"></div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    <p>🔄 Avaliações atualizadas automaticamente diariamente | Desenvolvido com ❤️</p>
+  </footer>
+
+  <!-- JAVASCRIPT -->
+  <script>
+    /**
+     * ====================================================
+     * LANDING PAGE - AVALIAÇÕES DO GOOGLE
+     * ====================================================
+     * 
+     * Este script:
+     * 1. Busca avaliações da API do backend
+     * 2. Renderiza as avaliações em cards
+     * 3. Gerencia filtros e paginação
+     * 4. Exibe estatísticas
+     * 5. Trata erros e estados de loading
+     */
+
+    // ====================================================
+    // CONFIGURAÇÕES
+    // ====================================================
+
+    const API_BASE_URL = '/api/reviews';
+    const elements = {
+      container: document.getElementById('reviewsContainer'),
+      totalReviews: document.getElementById('totalReviews'),
+      averageRating: document.getElementById('averageRating'),
+      displayedReviews: document.getElementById('displayedReviews'),
+      limitSelect: document.getElementById('limitSelect'),
+      ratingFilter: document.getElementById('ratingFilter'),
+      refreshBtn: document.getElementById('refreshBtn'),
+      messageContainer: document.getElementById('messageContainer')
+    };
+
+    // ====================================================
+    // FUNÇÕES UTILITÁRIAS
+    // ====================================================
+
+    /**
+     * Mostra mensagem na tela
+     */
+    function showMessage(text, type = 'error') {
+      const className = type === 'success' ? 'success-message' : 'error-message';
+      elements.messageContainer.innerHTML = `<div class="${className}">${text}</div>`;
+      setTimeout(() => {
+        elements.messageContainer.innerHTML = '';
+      }, 5000);
+    }
+
+    /**
+     * Renderiza estrelas da avaliação
+     */
+    function renderStars(rating) {
+      let stars = '';
+      for (let i = 1; i <= 5; i++) {
+        stars += `<span class="star ${i <= rating ? '' : 'empty'}">★</span>`;
+      }
+      return stars;
+    }
+
+    /**
+     * Formata data para português
+     */
+    function formatDate(timestamp) {
+      if (!timestamp) return 'há algum tempo';
+      
+      const date = new Date(timestamp * 1000);
+      const now = new Date();
+      const diffTime = Math.abs(now - date);
+      const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+      if (diffDays === 0) return 'hoje';
+      if (diffDays === 1) return 'ontem';
+      if (diffDays < 7) return `${diffDays} dias atrás`;
+      if (diffDays < 30) return `${Math.floor(diffDays / 7)} semanas atrás`;
+      if (diffDays < 365) return `${Math.floor(diffDays / 30)} meses atrás`;
+      
+      return date.toLocaleDateString('pt-BR');
+    }
+
+    /**
+     * Pega primeira letra do nome para avatar
+     */
+    function getInitials(name) {
+      return name
+        .split(' ')
+        .map(word => word[0])
+        .join('')
+        .toUpperCase()
+        .slice(0, 2);
+    }
+
+    /**
+     * Renderiza um card de review
+     */
+    function renderReviewCard(review) {
+      const initials = getInitials(review.author);
+      const stars = renderStars(review.rating);
+      const formattedDate = formatDate(review.time);
+
+      return `
+        <div class="review-card">
+          <div class="review-header">
+            ${review.profilePhoto 
+              ? `<img src="${review.profilePhoto}" alt="${review.author}" class="review-avatar">` 
+              : `<div class="review-avatar">${initials}</div>`
+            }
+            <div class="review-author-info">
+              <div class="review-author">${review.author}</div>
+              <div class="review-date">${formattedDate}</div>
+              <div class="review-rating">${stars}</div>
+            </div>
+          </div>
+          <div class="review-body">
+            <p class="review-text">${review.text}</p>
+          </div>
+          <div class="review-footer">
+            <span>⭐ ${review.rating}/5</span>
+            <span>${new Date(review.createdAt).toLocaleDateString('pt-BR')}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    /**
+     * Mostra estado de loading
+     */
+    function showLoading() {
+      elements.container.innerHTML = `
+        <div class="loading">
+          <div class="loading-message">
+            <span>⏳ Carregando avaliações</span>
+            <span class="loading-spinner"></span>
+          </div>
+        </div>
+      `;
+    }
+
+    /**
+     * Mostra estado vazio
+     */
+    function showEmpty() {
+      elements.container.innerHTML = `
+        <div class="empty-state">
+          <h2>😕 Sem avaliações no momento</h2>
+          <p>Tente novamente em breve!</p>
+        </div>
+      `;
+    }
+
+    // ====================================================
+    // FUNCIONALIDADE PRINCIPAL
+    // ====================================================
+
+    /**
+     * Busca e exibe as avaliações da API
+     */
+    async function loadReviews() {
+      try {
+        // Desabilitar botão durante loading
+        elements.refreshBtn.disabled = true;
+        elements.refreshBtn.classList.add('loading');
+        showLoading();
+
+        // Obter filtros selecionados
+        const limit = elements.limitSelect.value;
+        const minRating = elements.ratingFilter.value;
+
+        // Construir URL com parâmetros
+        const params = new URLSearchParams({
+          limit,
+          minRating
+        });
+
+        // Fazer requisição à API
+        const response = await fetch(`${API_BASE_URL}?${params}`, {
+          method: 'GET',
+          headers: {
+            'Content-Type': 'application/json'
+          }
+        });
+
+        if (!response.ok) {
+          throw new Error(`Erro na requisição: ${response.status}`);
+        }
+
+        const data = await response.json();
+
+        if (!data.success) {
+          throw new Error(data.error || 'Erro ao buscar avaliações');
+        }
+
+        // Renderizar reviews
+        renderReviews(data.data.reviews, data.data.stats);
+        showMessage('✅ Avaliações carregadas com sucesso!', 'success');
+
+      } catch (error) {
+        console.error('❌ Erro ao carregar reviews:', error);
+        showMessage(`Erro: ${error.message}`);
+        showEmpty();
+      } finally {
+        // Reabilitar botão
+        elements.refreshBtn.disabled = false;
+        elements.refreshBtn.classList.remove('loading');
+      }
+    }
+
+    /**
+     * Renderiza os reviews na tela
+     */
+    function renderReviews(reviews, stats) {
+      // Atualizar estatísticas
+      elements.totalReviews.textContent = stats.totalReviews;
+      elements.averageRating.textContent = stats.averageRating.toFixed(1);
+      elements.displayedReviews.textContent = stats.displayedReviews;
+
+      // Mostrar mensagem vazia se não houver reviews
+      if (!reviews || reviews.length === 0) {
+        showEmpty();
+        return;
+      }
+
+      // Renderizar cards
+      const reviewsHTML = reviews.map(review => renderReviewCard(review)).join('');
+      elements.container.innerHTML = reviewsHTML;
+    }
+
+    /**
+     * Event listeners para filtros
+     */
+    elements.limitSelect.addEventListener('change', loadReviews);
+    elements.ratingFilter.addEventListener('change', loadReviews);
+
+    // ====================================================
+    // INICIALIZAÇÃO
+    // ====================================================
+
+    // Carregar reviews ao abrir a página
+    document.addEventListener('DOMContentLoaded', () => {
+      console.log('🚀 Página carregada - Buscando avaliações...');
+      loadReviews();
+
+      // Atualizar a cada 5 minutos (opcional)
+      setInterval(loadReviews, 5 * 60 * 1000);
+    });
+  </script>
+</body>
+</html>
